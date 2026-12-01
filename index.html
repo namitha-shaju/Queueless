@@ -511,6 +511,51 @@
 <section class="profile-token-panel" aria-label="My booked tokens"><div class="profile-token-heading"><div><p class="profile-page-eyebrow">YOUR VISITS</p><h2>My Tokens</h2><p>Tokens booked with this account appear here.</p></div><span id="profileTokenCount" class="profile-token-count">0 tokens</span></div><div id="profileTokenList" class="profile-token-list"><p>No tokens booked yet.</p></div></section>
 </div></section>
 
+
+<!-- Queueless Help Assistant -->
+<div class="ql-chat-widget" id="qlChatWidget">
+  <button class="ql-chat-launcher" id="qlChatLauncher" type="button"
+          aria-label="Open Queueless help chat" aria-expanded="false" aria-controls="qlChatPanel">
+    <span class="ql-chat-launch-icon" aria-hidden="true">🤖</span>
+    <span class="ql-chat-launch-label">Chat with us</span>
+    <span class="ql-chat-unread" id="qlChatUnread" hidden></span>
+  </button>
+
+  <section class="ql-chat-panel" id="qlChatPanel" aria-label="Queueless help assistant" aria-hidden="true">
+    <header class="ql-chat-header">
+      <div class="ql-chat-brand">
+        <span class="ql-chat-avatar" aria-hidden="true">🤖</span>
+        <span><strong>Queueless Assistant</strong><small><i></i> Here to help you</small></span>
+      </div>
+      <div class="ql-chat-header-actions">
+        <button type="button" id="qlChatClear" title="Clear conversation" aria-label="Clear conversation">↺</button>
+        <button type="button" id="qlChatClose" title="Close chat" aria-label="Close chat">×</button>
+      </div>
+    </header>
+    <div class="ql-chat-messages" id="qlChatMessages" role="log" aria-live="polite" aria-relevant="additions">
+      <div class="ql-chat-message bot">
+        <span class="ql-chat-message-avatar">🤖</span>
+        <div class="ql-chat-bubble">
+          <strong>Hello! Welcome to Queueless 👋</strong>
+          <p>I can help you book a token, understand your queue, or find a department. What would you like to know?</p>
+        </div>
+      </div>
+    </div>
+    <div class="ql-chat-suggestions" id="qlChatSuggestions">
+      <button type="button" data-chat-prompt="How do I book a token?">Book a token</button>
+      <button type="button" data-chat-prompt="How can I check my queue status?">Check queue</button>
+      <button type="button" data-chat-prompt="Which departments are available?">Departments</button>
+    </div>
+    <form class="ql-chat-compose" id="qlChatForm">
+      <label class="ql-chat-sr-only" for="qlChatInput">Type your message</label>
+      <input id="qlChatInput" type="text" maxlength="500" autocomplete="off"
+             placeholder="Type your question..." required>
+      <button type="submit" aria-label="Send message">➤</button>
+    </form>
+    <p class="ql-chat-disclaimer">Demo assistant · For urgent medical help, contact emergency services.</p>
+  </section>
+</div>
+
     <script src="script.js"></script>
 </body>
 </html>
