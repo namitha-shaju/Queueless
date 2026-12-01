@@ -1,4 +1,4 @@
-/* Queueless styles — preserved in original order */
+* Queueless styles — preserved in original order */
 
 
 /* -------------------- BASIC RESET -------------------- */
@@ -765,4 +765,67 @@ body.staff-active #staffDashboard{display:block}
 .profile-full{grid-column:1/-1}#profileNotice{margin-left:14px;color:#702f43}
 .admin-only{display:none!important}body.ql-admin .admin-only{display:block!important}
 @media(max-width:600px){.profile-form{grid-template-columns:1fr}.profile-panel{padding:20px}.profile-heading{gap:12px}.profile-avatar{width:58px;height:58px}}
+
+
+
+/* -------------------- QUEUELESS HELP CHAT -------------------- */
+.ql-chat-widget{position:fixed;right:26px;bottom:24px;z-index:9999;font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;color:#17354a}
+.ql-chat-launcher{display:flex;align-items:center;gap:10px;border:0;border-radius:999px;padding:13px 20px;background:linear-gradient(120deg,#0284c7,#38bdf8);color:#fff;font:700 15px inherit;box-shadow:0 10px 28px rgba(2,132,199,.28);cursor:pointer;transition:transform .2s,box-shadow .2s}
+.ql-chat-launcher:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(2,132,199,.34)}
+.ql-chat-launch-icon{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#ffffff2b;font-size:18px}
+.ql-chat-unread{width:8px;height:8px;border-radius:50%;background:#fbbf24}
+.ql-chat-panel{position:absolute;right:0;bottom:66px;width:min(370px,calc(100vw - 32px));height:min(540px,calc(100vh - 115px));display:flex;flex-direction:column;overflow:hidden;background:#fff;border:1px solid #c6e8fa;border-radius:20px;box-shadow:0 20px 65px rgba(7,89,133,.22);opacity:0;visibility:hidden;transform:translateY(12px) scale(.98);transform-origin:bottom right;transition:opacity .2s,transform .2s,visibility .2s}
+.ql-chat-panel.is-open{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
+.ql-chat-header{display:flex;align-items:center;justify-content:space-between;padding:15px 16px;background:linear-gradient(110deg,#075985,#0284c7 65%,#38bdf8);color:white}
+.ql-chat-brand{display:flex;align-items:center;gap:10px}.ql-chat-avatar{display:grid;place-items:center;width:39px;height:39px;border-radius:13px;background:#ffffff26;font-size:22px}.ql-chat-brand strong,.ql-chat-brand small{display:block}.ql-chat-brand strong{font-size:14px}.ql-chat-brand small{font-size:11px;color:#e0f5ff;margin-top:2px}.ql-chat-brand small i{display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:#86efac}
+.ql-chat-header-actions{display:flex;gap:5px}.ql-chat-header-actions button{width:32px;height:32px;border:0;border-radius:9px;background:#ffffff20;color:white;font-size:21px;cursor:pointer}.ql-chat-header-actions button:hover{background:#ffffff38}
+.ql-chat-messages{flex:1;overflow-y:auto;padding:17px 13px;background:linear-gradient(180deg,#f4fbff,#fff);scroll-behavior:smooth}
+.ql-chat-message{display:flex;align-items:flex-end;gap:7px;margin:0 0 13px;max-width:94%}.ql-chat-message.user{margin-left:auto;flex-direction:row-reverse}.ql-chat-message-avatar{display:grid;place-items:center;flex:0 0 27px;width:27px;height:27px;border-radius:9px;background:#dff4ff;color:#0284c7;font-size:11px;font-weight:800}.ql-chat-message.user .ql-chat-message-avatar{background:#e5f2fa;color:#075985}
+.ql-chat-bubble{padding:10px 12px;border:1px solid #dceef8;border-radius:14px 14px 14px 4px;background:#fff;color:#315267;font-size:13px;line-height:1.55;overflow-wrap:anywhere}.ql-chat-message.user .ql-chat-bubble{border-color:#0284c7;border-radius:14px 14px 4px 14px;background:linear-gradient(130deg,#0284c7,#0ea5e9);color:#fff}.ql-chat-bubble p{margin:4px 0 0}.ql-chat-bubble strong{color:#075985}.ql-chat-message.user .ql-chat-bubble strong{color:#fff}
+.ql-chat-suggestions{display:flex;flex-wrap:wrap;gap:7px;padding:9px 12px;border-top:1px solid #e5f2fa;background:#fff}.ql-chat-suggestions button{padding:7px 10px;border:1px solid #a9dcf4;border-radius:20px;background:#f3fbff;color:#0875aa;font:600 11px inherit;cursor:pointer}.ql-chat-suggestions button:hover{background:#e1f5ff;border-color:#38bdf8}
+.ql-chat-compose{display:flex;gap:8px;padding:11px 12px;background:#fff;border-top:1px solid #e5f2fa}.ql-chat-compose input{min-width:0;flex:1;padding:11px 13px;border:1px solid #c9e4f2;border-radius:24px;background:#f8fdff;color:#17354a;font:13px inherit;outline:none}.ql-chat-compose input:focus{border-color:#0284c7;box-shadow:0 0 0 3px #38bdf822}.ql-chat-compose button{width:41px;height:41px;border:0;border-radius:50%;background:linear-gradient(135deg,#0284c7,#38bdf8);color:#fff;font-size:18px;cursor:pointer}.ql-chat-disclaimer{padding:0 12px 9px;text-align:center;background:#fff;color:#7892a1;font-size:10px}
+.ql-chat-typing .ql-chat-bubble{display:flex;gap:4px;align-items:center;padding:13px}.ql-chat-typing .ql-chat-bubble span{width:6px;height:6px;border-radius:50%;background:#38bdf8;animation:qlChatPulse .8s infinite alternate}.ql-chat-typing .ql-chat-bubble span:nth-child(2){animation-delay:.2s}.ql-chat-typing .ql-chat-bubble span:nth-child(3){animation-delay:.4s}@keyframes qlChatPulse{to{opacity:.25;transform:translateY(-3px)}}
+.ql-chat-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:520px){.ql-chat-widget{right:14px;bottom:14px}.ql-chat-panel{right:-4px;bottom:62px;height:min( min(590px, calc(100dvh - 95px)), 590px);width:min(370px,calc(100vw - 20px))}.ql-chat-launcher{padding:11px 16px}}
+@media(prefers-reduced-motion:reduce){.ql-chat-panel,.ql-chat-launcher{transition:none}.ql-chat-messages{scroll-behavior:auto}.ql-chat-typing .ql-chat-bubble span{animation:none}}
+
+
+/* -------------------- BURGUNDY ROBOT CHAT ASSISTANT -------------------- */
+.ql-chat-widget{color:#4b1f30}
+.ql-chat-launcher{
+  background:linear-gradient(125deg,#4b1f30,#702f43 65%,#985e70);
+  color:#fff9ef;
+  box-shadow:0 10px 28px rgba(75,31,48,.28);
+}
+.ql-chat-launcher:hover{box-shadow:0 14px 32px rgba(75,31,48,.36)}
+.ql-chat-launch-icon{background:#ffffff26;font-size:20px}
+.ql-chat-panel{
+  border:1px solid #e5cfc3;
+  box-shadow:0 20px 65px rgba(75,31,48,.24);
+}
+.ql-chat-header{background:linear-gradient(115deg,#4b1f30,#702f43 68%,#985e70);color:#fff9ef}
+.ql-chat-avatar{background:#ffffff24;font-size:23px}
+.ql-chat-brand small{color:#f4dfdc}
+.ql-chat-messages{background:linear-gradient(180deg,#fbf5ef,#fffdf9)}
+.ql-chat-message-avatar{background:#f1e2d9;color:#702f43;font-size:16px}
+.ql-chat-message.user .ql-chat-message-avatar{background:#ead8cf;color:#4b1f30}
+.ql-chat-bubble{border-color:#eadbd1;color:#5f4650;background:#fffdf9}
+.ql-chat-message.user .ql-chat-bubble{
+  border-color:#702f43;
+  background:linear-gradient(130deg,#4b1f30,#824458);
+  color:#fff9ef;
+}
+.ql-chat-bubble strong{color:#702f43}
+.ql-chat-suggestions{border-color:#eadbd1;background:#fffdf9}
+.ql-chat-suggestions button{
+  border-color:#d9be91;background:#fbf3e9;color:#702f43;
+}
+.ql-chat-suggestions button:hover{background:#f1e1d4;border-color:#aa7180}
+.ql-chat-compose{background:#fffdf9;border-color:#eadbd1}
+.ql-chat-compose input{border-color:#dfcbbd;background:#fffaf4;color:#4b1f30}
+.ql-chat-compose input:focus{border-color:#702f43;box-shadow:0 0 0 3px rgba(112,47,67,.13)}
+.ql-chat-compose button{background:linear-gradient(135deg,#4b1f30,#985e70);color:#fff9ef}
+.ql-chat-disclaimer{background:#fffdf9;color:#927b7d}
+.ql-chat-typing .ql-chat-bubble span{background:#985e70}
+
 
