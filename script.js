@@ -1,4 +1,3 @@
-
 (() => {
  let mode = 'login';
  const $ = id => document.getElementById(id);
@@ -140,8 +139,19 @@
 
 (()=>{
 const key='queueless_shared_queue_v1';const $=id=>document.getElementById(id);
-const seed=()=>({waiting:Array.from({length:5},(_,i)=>({number:'QL-'+String(19+i).padStart(3,'0'),name:'Patient '+(i+1),department:'General Medicine',joinedAt:null,example:true})),serving:{number:'QL-018',name:'Patient',department:'General Medicine',example:true},completed:0,skipped:[]});
-const get=()=>{try{const q=JSON.parse(localStorage.getItem(key));if(q&&Array.isArray(q.waiting))return q}catch(e){}const q=seed();localStorage.setItem(key,JSON.stringify(q));return q};
+const seed=()=>({waiting:[
+ {number:'CARDIO-001',name:'Aarav Sharma',department:'Cardiology',joinedAt:null,example:true},
+ {number:'ORTHO-001',name:'Diya Patel',department:'Orthopedics',joinedAt:null,example:true},
+ {number:'NEURO-001',name:'Rohan Kumar',department:'Neurology',joinedAt:null,example:true},
+ {number:'DERMA-001',name:'Meera Nair',department:'Dermatology',joinedAt:null,example:true},
+ {number:'DENT-001',name:'Kabir Singh',department:'Dentistry',joinedAt:null,example:true}
+],serving:{number:'GEN-001',name:'Ananya Rao',department:'General Medicine',example:true},completed:0,skipped:[]});
+const get=()=>{try{const q=JSON.parse(localStorage.getItem(key));if(q&&Array.isArray(q.waiting)){
+ // Refresh only the original built-in demo data; never overwrite a real patient queue.
+ const oldDemo=q.waiting.length===5&&q.waiting.every(t=>t.example&&String(t.number||'').startsWith('QL-'))&&q.serving?.example;
+ if(oldDemo){const fresh=seed();localStorage.setItem(key,JSON.stringify(fresh));return fresh;}
+ return q;
+ }}catch(e){}const q=seed();localStorage.setItem(key,JSON.stringify(q));return q};
 const save=q=>{localStorage.setItem(key,JSON.stringify(q));render()};
 window.qlQueueSnapshot=get;
 window.qlGenerateUniqueToken=(department,visitDate)=>{
@@ -381,4 +391,178 @@ $('reportExport').addEventListener('click',()=>{
 dateInput.value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 build();
+})();
+
+
+/* -------------------- QUEUELESS HELP CHATBOT -------------------- */
+(() => {
+  const $ = id => document.getElementById(id);
+  const launcher = $('qlChatLauncher');
+  const panel = $('qlChatPanel');
+  const messages = $('qlChatMessages');
+  const form = $('qlChatForm');
+  const input = $('qlChatInput');
+  if (!launcher || !panel || !messages || !form || !input) return;
+
+  const historyKey = 'queueless_chat_history_v1';
+  const departments = [
+    'Cardiology', 'Orthopedics', 'Neurology', 'Pediatrics',
+    'General Medicine', 'Ophthalmology', 'Dentistry', 'Dermatology'
+  ];
+  const suggestions = [
+    ['Book a token', 'How do I book a token?'],
+    ['Check queue', 'How can I check my queue status?'],
+    ['Departments', 'Which departments are available?']
+  ];
+
+  const safeHistory = () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(historyKey) || '[]');
+      return Array.isArray(saved) ? saved.slice(-40) : [];
+    } catch (_) { return []; }
+  };
+  let history = safeHistory();
+
+  function setOpen(open) {
+    panel.classList.toggle('is-open', open);
+    panel.setAttribute('aria-hidden', String(!open));
+    launcher.setAttribute('aria-expanded', String(open));
+    launcher.setAttribute('aria-label', open ? 'Close Queueless help chat' : 'Open Queueless help chat');
+    if (open) {
+      $('qlChatUnread').hidden = true;
+      window.setTimeout(() => input.focus(), 120);
+    }
+  }
+
+  function scrollToBottom() {
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function addMessage(text, sender, persist = true) {
+    const row = document.createElement('div');
+    row.className = `ql-chat-message ${sender}`;
+    const avatar = document.createElement('span');
+    avatar.className = 'ql-chat-message-avatar';
+    avatar.textContent = sender === 'bot' ? '🤖' : 'You';
+    const bubble = document.createElement('div');
+    bubble.className = 'ql-chat-bubble';
+    const paragraph = document.createElement('p');
+    paragraph.textContent = text;
+    bubble.appendChild(paragraph);
+    row.append(avatar, bubble);
+    messages.appendChild(row);
+    scrollToBottom();
+    if (persist) {
+      history.push({ text, sender, at: Date.now() });
+      history = history.slice(-40);
+      try { localStorage.setItem(historyKey, JSON.stringify(history)); } catch (_) {}
+    }
+  }
+
+  function renderHistory() {
+    messages.replaceChildren();
+    if (!history.length) {
+      const welcome = document.createElement('div');
+      welcome.className = 'ql-chat-message bot';
+      const avatar = document.createElement('span');
+      avatar.className = 'ql-chat-message-avatar';
+      avatar.textContent = '🤖';
+      const bubble = document.createElement('div');
+      bubble.className = 'ql-chat-bubble';
+      const strong = document.createElement('strong');
+      strong.textContent = 'Hello! Welcome to Queueless 👋';
+      const p = document.createElement('p');
+      p.textContent = 'I can help you book a token, understand your queue, or find a department. What would you like to know?';
+      bubble.append(strong, p);
+      welcome.append(avatar, bubble);
+      messages.append(welcome);
+      return;
+    }
+    history.forEach(item => addMessage(item.text, item.sender, false));
+  }
+
+  function currentToken() {
+    try { return JSON.parse(sessionStorage.getItem('queuelessToken') || 'null'); }
+    catch (_) { return null; }
+  }
+
+  function replyTo(raw) {
+    const q = raw.toLowerCase().replace(/[’']/g, "'").trim();
+    const token = currentToken();
+
+    if (/\b(hi|hello|hey|good morning|good afternoon)\b/.test(q))
+      return 'Hello! 😊 Welcome to Queueless. Ask me about booking a token, departments, or your queue status.';
+    if (/(book|generate|create|get).*(token)|(token).*(book|generate|create)/.test(q))
+      return 'To book a token: log in or sign up as a Patient, open “Book a Token”, enter the patient name, choose a department, visit date and preferred time, then select “Generate Token”.';
+    if (/(queue|waiting|position|status|how long).*(my|token|wait|position|status)?|my.*(queue|token)/.test(q)) {
+      if (token) {
+        const joined = !!token.joined;
+        return joined
+          ? `Your current token is ${token.number} for ${token.department}. ${token.date ? 'Visit date: ' + token.date + '. ' : ''}Open Queue Status in your patient dashboard for the latest demo queue estimate.`
+          : `You have token ${token.number} for ${token.department}, but you have not joined the waiting queue yet. Open “Join Queue” in your patient dashboard and select “Join Queue Now”.`;
+      }
+      return 'I could not find a token in this browser session. Please log in, book a token, and then choose “Join Queue” to enter the waiting line.';
+    }
+    if (/(department|specialit|doctor|cardio|ortho|neuro|pedia|eye|dent|skin)/.test(q))
+      return 'Queueless currently lists these departments: ' + departments.join(', ') + '. Choose the department that best matches the hospital visit you want to book.';
+    if (/(cancel|delete|remove).*(token|booking)/.test(q))
+      return 'This demo currently does not provide a self-service token cancellation option. Please contact the hospital staff to ask them to update your booking.';
+    if (/(change|edit|reschedule).*(date|time|token|booking)/.test(q))
+      return 'The current demo does not include token rescheduling. Please contact hospital staff for help with an existing booking.';
+    if (/(login|sign.?up|register|account|password)/.test(q))
+      return 'Use “Login / Sign Up” in the navigation. Choose Login for an existing account or Sign Up to create a local demo profile. Select the Patient role to access the patient dashboard.';
+    if (/(staff|admin|administrator)/.test(q))
+      return 'Hospital staff can choose the Staff or Administrator role from the login panel. Those dashboards provide queue controls and reports in this front-end demo.';
+    if (/(print|receipt|pass)/.test(q))
+      return token ? 'Your token pass is available in the patient dashboard under “My Token”. Open the token card and select “Print Token”.' : 'After generating a token, open “My Token” in the patient dashboard to view and print your visit pass.';
+    if (/(contact|phone|email|support|help)/.test(q))
+      return 'You can send a message using the Contact Us form near the bottom of the Queueless home page, or speak directly with the hospital reception team.';
+    if (/(emergency|urgent|chest pain|can't breathe|cannot breathe|bleeding)/.test(q))
+      return 'If this may be a medical emergency, do not wait for a token or this chatbot. Contact local emergency services or go to the nearest emergency department now.';
+    if (/(what is|about|queueless|how.*work)/.test(q))
+      return 'Queueless is a hospital queue and token management website. Patients can choose a department, generate a token, join the waiting line and view queue details from the patient dashboard.';
+    if (/(thanks|thank you|thx)/.test(q))
+      return 'You’re welcome! 💙 I’m here if you need help with your hospital visit.';
+    return 'I’m not sure I understood that. I can help with token booking, queue status, departments, login, printing a token, or contacting the hospital. Try one of the quick questions below.';
+  }
+
+  function showTypingThenReply(question) {
+    const typing = document.createElement('div');
+    typing.className = 'ql-chat-message bot ql-chat-typing';
+    typing.innerHTML = '<span class="ql-chat-message-avatar">🤖</span><div class="ql-chat-bubble"><span></span><span></span><span></span></div>';
+    messages.appendChild(typing);
+    scrollToBottom();
+    window.setTimeout(() => {
+      typing.remove();
+      addMessage(replyTo(question), 'bot');
+      if (!panel.classList.contains('is-open')) $('qlChatUnread').hidden = false;
+    }, 420);
+  }
+
+  launcher.addEventListener('click', () => setOpen(!panel.classList.contains('is-open')));
+  $('qlChatClose').addEventListener('click', () => setOpen(false));
+  $('qlChatClear').addEventListener('click', () => {
+    history = [];
+    try { localStorage.removeItem(historyKey); } catch (_) {}
+    renderHistory();
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const question = input.value.trim();
+    if (!question) return;
+    addMessage(question, 'user');
+    input.value = '';
+    showTypingThenReply(question);
+  });
+  $('qlChatSuggestions').addEventListener('click', event => {
+    const button = event.target.closest('[data-chat-prompt]');
+    if (!button) return;
+    const question = button.dataset.chatPrompt;
+    addMessage(question, 'user');
+    showTypingThenReply(question);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && panel.classList.contains('is-open')) setOpen(false);
+  });
+  renderHistory();
 })();
